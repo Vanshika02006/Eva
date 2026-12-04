@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "highlight.js/styles/github-dark-dimmed.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* Warm neutrals */
+  --color-paper: #faf8f5;
+  --color-ink: #1d1b19;
+  --color-accent-50: #f3f0ff;
+  --color-accent-100: #e7e1fd;
+  --color-accent-200: #d1c6fa;
+  --color-accent-400: #9a86ec;
+  --color-accent-500: #7c66e0;
+  --color-accent-600: #6d5bd0;
+  --color-accent-700: #5a48b5;
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-fade-in: fade-in 0.25s ease backwards;
+  @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+}
+
+:root {
+  color-scheme: light;
+  --bg: #faf8f5;
+  --bg-elev: #ffffff;
+  --bg-sunk: #f2efea;
+  --line: #e7e2da;
+  --text: #1d1b19;
+  --text-2: #6b655d;
+  --text-3: #9a948b;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #151413;
+  --bg-elev: #1e1c1a;
+  --bg-sunk: #100f0e;
+  --line: #2e2b28;
+  --text: #ece8e2;
+  --text-2: #a39d94;
+  --text-3: #6f6a63;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: color-mix(in oklab, var(--color-accent-400) 35%, transparent); }
+  :focus-visible { outline: 2px solid var(--color-accent-500); outline-offset: 2px; border-radius: 6px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@utility surface { background: var(--bg-elev); border: 1px solid var(--line); }
+@utility text-muted { color: var(--text-2); }
+@utility text-faint { color: var(--text-3); }
+@utility border-line { border-color: var(--line); }
+@utility bg-sunk { background: var(--bg-sunk); }
+@utility bg-app { background: var(--bg); }
+@utility bg-elev { background: var(--bg-elev); }
+
+/* Markdown inside assistant messages */
+.prose-eva { line-height: 1.7; font-size: 0.975rem; overflow-wrap: anywhere; }
+.prose-eva > * + * { margin-top: 0.75em; }
+.prose-eva h1, .prose-eva h2, .prose-eva h3 { font-weight: 600; line-height: 1.3; margin-top: 1.2em; }
+.prose-eva h1 { font-size: 1.25rem; } .prose-eva h2 { font-size: 1.125rem; } .prose-eva h3 { font-size: 1rem; }
+.prose-eva ul { list-style: disc; padding-left: 1.3em; } .prose-eva ol { list-style: decimal; padding-left: 1.3em; }
+.prose-eva li + li { margin-top: 0.3em; }
+.prose-eva a { color: var(--color-accent-600); text-decoration: underline; text-underline-offset: 2px; }
+.dark .prose-eva a { color: var(--color-accent-400); }
+.prose-eva blockquote { border-left: 3px solid var(--line); padding-left: 0.9em; color: var(--text-2); }
+.prose-eva strong { font-weight: 600; }
+.prose-eva :not(pre) > code { background: var(--bg-sunk); border: 1px solid var(--line); padding: 0.1em 0.35em; border-radius: 6px; font-size: 0.86em; }
+.prose-eva pre { position: relative; border-radius: 12px; overflow: hidden; font-size: 0.85rem; }
+.prose-eva pre code.hljs { padding: 2.4em 1em 1em; display: block; overflow-x: auto; }
+.prose-eva table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+.prose-eva th, .prose-eva td { border: 1px solid var(--line); padding: 0.4em 0.6em; text-align: left; }
+.prose-eva hr { border-color: var(--line); }
+
+/* Typing indicator */
+.typing-dot { animation: typing 1.2s infinite ease-in-out; }
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
