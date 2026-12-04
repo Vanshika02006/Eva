@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../api/client.js';
+import { STATIC_SITE } from '../lib/site.js';
 
 const AuthContext = createContext(null);
 
@@ -8,6 +9,7 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (STATIC_SITE) { setUser(null); return; }
     api('/auth/me').then((d) => setUser(d.user)).catch((e) => { setError(e.message); setUser(null); });
   }, []);
 

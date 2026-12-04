@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  // GitHub Pages serves the project under /Eva/
+  base: process.env.VITE_STATIC_SITE === 'true' ? '/Eva/' : '/',
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {

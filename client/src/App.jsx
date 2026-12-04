@@ -12,10 +12,18 @@ import SettingsPage from './pages/SettingsPage.jsx';
 import CalmPage from './pages/CalmPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import { Spinner } from './components/ui.jsx';
+import { STATIC_SITE } from './lib/site.js';
 
 function Gate() {
   const { user, bootError } = useAuth();
   if (user === undefined) return <div className="flex h-dvh items-center justify-center"><Spinner /></div>;
+  if (STATIC_SITE) {
+    return (
+      <Routes>
+        <Route path="*" element={<LandingPage />} />
+      </Routes>
+    );
+  }
   if (!user) {
     return (
       <>
@@ -53,7 +61,7 @@ function Gate() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ToastProvider>
         <AuthProvider>
           <Gate />

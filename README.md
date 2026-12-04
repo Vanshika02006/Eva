@@ -123,6 +123,8 @@ client/
 
 ## Deployment
 
+**Public showcase (GitHub Pages):** https://vanshika02006.github.io/Eva/. The landing page is rebuilt on every push to `main` by `.github/workflows/pages.yml`, with `VITE_STATIC_SITE=true`. Pages hosts static files only, so the chat app itself needs one of the options below.
+
 **Docker** (one container serves both the API and the app; the database lives on a volume):
 
 ```bash

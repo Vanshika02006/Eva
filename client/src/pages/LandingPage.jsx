@@ -6,6 +6,13 @@ import Logo, { LogoMark } from '../components/Logo.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { orbTarget } from '../lib/orbMoods.js';
 import { EMOTION_META } from '../lib/emotions.js';
+import { REPO_URL, STATIC_SITE } from '../lib/site.js';
+
+/** In the static showcase there's no server, so app links go to the GitHub repo. */
+function AppLink({ to, children, ...props }) {
+  if (STATIC_SITE) return <a href={REPO_URL} target="_blank" rel="noreferrer" {...props}>{children}</a>;
+  return <Link to={to} {...props}>{children}</Link>;
+}
 
 const DEMO = [
   { text: "Honestly I'm fine. Just a lot going on.", emotion: 'exhaustion', conf: 'maybe', reply: "\"Fine\" with a lot going on can still be heavy. What's taking up the most space right now?" },
@@ -131,7 +138,7 @@ export default function LandingPage() {
       {/* Nav */}
       <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${scrolled ? 'glass border-b border-line' : ''}`}>
         <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link to="/" aria-label="Eva home"><Logo size={30} /></Link>
+          <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="Eva home"><Logo size={30} /></a>
           <div className="hidden items-center gap-8 text-sm text-muted md:flex">
             <a href="#feel" className="hover:text-[var(--text)]">How it works</a>
             <a href="#adapt" className="hover:text-[var(--text)]">Modes</a>
@@ -139,8 +146,8 @@ export default function LandingPage() {
             <a href="#faq" className="hover:text-[var(--text)]">FAQ</a>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/login" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:text-[var(--text)]">Sign in</Link>
-            <Link to="/signup" className="rounded-xl bg-accent-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-accent-600/20 transition hover:bg-accent-700">Get started</Link>
+            <AppLink to="/login" className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:text-[var(--text)]">{STATIC_SITE ? 'GitHub' : 'Sign in'}</AppLink>
+            <AppLink to="/signup" className="rounded-xl bg-accent-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-accent-600/20 transition hover:bg-accent-700">{STATIC_SITE ? 'Get Eva' : 'Get started'}</AppLink>
           </div>
         </nav>
       </header>
@@ -153,7 +160,7 @@ export default function LandingPage() {
             <Reveal delay={80}><h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">Someone who <span className="text-gradient italic">notices.</span></h1></Reveal>
             <Reveal delay={160}><p className="mx-auto mt-5 max-w-xl text-lg text-muted">Eva picks up on how you're really doing, adapts how it responds, and remembers what matters, only with your permission.</p></Reveal>
             <Reveal delay={240} className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/signup" className="group inline-flex h-12 items-center gap-2 rounded-2xl bg-accent-600 px-6 font-medium text-white shadow-xl shadow-accent-600/25 transition hover:bg-accent-700">Start talking, it's free <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></Link>
+              <AppLink to="/signup" className="group inline-flex h-12 items-center gap-2 rounded-2xl bg-accent-600 px-6 font-medium text-white shadow-xl shadow-accent-600/25 transition hover:bg-accent-700">{STATIC_SITE ? 'Get Eva on GitHub' : "Start talking, it's free"} <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></AppLink>
               <a href="#feel" className="inline-flex h-12 items-center gap-2 rounded-2xl glass border border-line px-6 font-medium hover:bg-sunk">See how it works</a>
             </Reveal>
           </div>
@@ -289,8 +296,8 @@ export default function LandingPage() {
         <section data-orb="cta" className="flex min-h-dvh flex-col items-center justify-end px-5 pb-[14vh] text-center">
           <div>
             <Reveal><h2 className="font-display text-4xl tracking-tight sm:text-6xl">What's on your mind?</h2></Reveal>
-            <Reveal delay={100}><p className="mx-auto mt-4 max-w-md text-muted">Free to start. No credit card. Leave whenever you like.</p></Reveal>
-            <Reveal delay={200} className="mt-8"><Link to="/signup" className="inline-flex h-12 items-center gap-2 rounded-2xl bg-accent-600 px-7 font-medium text-white shadow-xl shadow-accent-600/25 hover:bg-accent-700"><MessageCircle size={18} /> Talk to Eva</Link></Reveal>
+            <Reveal delay={100}><p className="mx-auto mt-4 max-w-md text-muted">{STATIC_SITE ? 'Eva is open source. Clone it, add a free local AI with Ollama, and start talking in a few minutes.' : 'Free to start. No credit card. Leave whenever you like.'}</p></Reveal>
+            <Reveal delay={200} className="mt-8"><AppLink to="/signup" className="inline-flex h-12 items-center gap-2 rounded-2xl bg-accent-600 px-7 font-medium text-white shadow-xl shadow-accent-600/25 hover:bg-accent-700"><MessageCircle size={18} /> {STATIC_SITE ? 'Run Eva yourself' : 'Talk to Eva'}</AppLink></Reveal>
           </div>
         </section>
       </main>
