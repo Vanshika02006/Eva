@@ -8,7 +8,7 @@ import { useToast } from './Toast.jsx';
  * A subtle indicator of how Eva read a message. Click it to confirm or correct the reading.
  * Predictions are presented as guesses ("seems…"), never facts.
  */
-export default function EmotionChip({ messageId, emotion, onChange }) {
+export default function EmotionChip({ messageId, emotion, onChange, onCorrect }) {
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const ref = useRef(null);
@@ -28,7 +28,7 @@ export default function EmotionChip({ messageId, emotion, onChange }) {
 
   async function send(body) {
     try {
-      const d = await api(`/messages/${messageId}/emotion`, { method: 'POST', body });
+      const d = onCorrect ? { emotion: await onCorrect(body) } : await api(`/messages/${messageId}/emotion`, { method: 'POST', body });
       onChange?.(d.emotion);
       setOpen(false);
       setPicking(false);

@@ -123,7 +123,9 @@ client/
 
 ## Deployment
 
-**Public showcase (GitHub Pages):** https://vanshika02006.github.io/Eva/. The landing page is rebuilt on every push to `main` by `.github/workflows/pages.yml`, with `VITE_STATIC_SITE=true`. Pages hosts static files only, so the chat app itself needs one of the options below.
+**Public site (GitHub Pages):** https://vanshika02006.github.io/Eva/, with live chat at https://vanshika02006.github.io/Eva/chat. It's rebuilt on every push to `main` by `.github/workflows/pages.yml`, with `VITE_STATIC_SITE=true`.
+
+Pages has no server, so the public chat runs **entirely in the visitor's browser**. [WebLLM](https://github.com/mlc-ai/web-llm) runs Llama 3.2 1B on the visitor's GPU via WebGPU. The first visit downloads about 0.9 GB (cached afterwards), and it needs a WebGPU browser such as desktop Chrome or Edge. It reuses the server's emotion heuristic, safety screen, mode selector and prompt builder (`client/src/demo/brain.js` imports them directly). Chats are saved in `localStorage` and never leave the device. Because a 1B model is unreliable in a crisis, urgent-risk messages get a fixed, reviewed reply plus helplines. Accounts, memory and insights need the full app below.
 
 **Docker** (one container serves both the API and the app; the database lives on a volume):
 

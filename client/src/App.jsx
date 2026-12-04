@@ -11,6 +11,9 @@ import GrowthPage from './pages/GrowthPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import CalmPage from './pages/CalmPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
+import { lazy, Suspense } from 'react';
+
+const DemoChatPage = lazy(() => import('./pages/DemoChatPage.jsx'));
 import { Spinner } from './components/ui.jsx';
 import { STATIC_SITE } from './lib/site.js';
 
@@ -20,7 +23,9 @@ function Gate() {
   if (STATIC_SITE) {
     return (
       <Routes>
-        <Route path="*" element={<LandingPage />} />
+        <Route index element={<LandingPage />} />
+        <Route path="chat" element={<Suspense fallback={<div className="flex h-dvh items-center justify-center"><Spinner /></div>}><DemoChatPage /></Suspense>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
   }

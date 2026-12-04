@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
     "highlight.js": "^11.11.1",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",

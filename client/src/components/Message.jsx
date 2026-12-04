@@ -29,7 +29,7 @@ export function Avatar() {
   );
 }
 
-function Message({ message, showEmotion, isLast, streaming, onRegenerate, onEmotionChange, speech }) {
+function Message({ message, showEmotion, isLast, streaming, onRegenerate, onEmotionChange, speech, onCorrectEmotion, demo = false }) {
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState(message.feedback ?? null);
   const toast = useToast();
@@ -41,7 +41,7 @@ function Message({ message, showEmotion, isLast, streaming, onRegenerate, onEmot
           {message.content}
         </div>
         {showEmotion && message.emotion && typeof message.id === 'number' && (
-          <EmotionChip messageId={message.id} emotion={message.emotion} onChange={(e) => onEmotionChange(message.id, e)} />
+          <EmotionChip messageId={message.id} emotion={message.emotion} onChange={(e) => onEmotionChange(message.id, e)} onCorrect={onCorrectEmotion ? (body) => onCorrectEmotion(message.id, body) : undefined} />
         )}
       </div>
     );
@@ -75,8 +75,8 @@ function Message({ message, showEmotion, isLast, streaming, onRegenerate, onEmot
                 {speaking ? <Square size={14} /> : <Volume2 size={15} />}
               </IconButton>
             )}
-            <IconButton label="Helpful" onClick={() => giveFeedback(1)} className={feedback === 1 ? 'text-accent-600 dark:text-accent-400' : ''}><ThumbsUp size={15} /></IconButton>
-            <IconButton label="Not helpful" onClick={() => giveFeedback(-1)} className={feedback === -1 ? 'text-accent-600 dark:text-accent-400' : ''}><ThumbsDown size={15} /></IconButton>
+            {!demo && <IconButton label="Helpful" onClick={() => giveFeedback(1)} className={feedback === 1 ? 'text-accent-600 dark:text-accent-400' : ''}><ThumbsUp size={15} /></IconButton>}
+            {!demo && <IconButton label="Not helpful" onClick={() => giveFeedback(-1)} className={feedback === -1 ? 'text-accent-600 dark:text-accent-400' : ''}><ThumbsDown size={15} /></IconButton>}
             {isLast && <IconButton label="Regenerate" onClick={onRegenerate}><RefreshCw size={15} /></IconButton>}
             {message.mode && <span className="ml-2 text-xs text-faint">{MODE_META[message.mode]?.label}</span>}
           </div>
