@@ -67,6 +67,11 @@ Any OpenAI-compatible API works. Set `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPEN
 
 ## Features
 
+- **Landing page**: a scroll-driven 3D scene (three.js). Eva's orb glides between sections, changes colour with a live emotion demo, and reacts to hovering the mode cards. Includes scroll-reveal animations, a progress bar, a sticky nav, an FAQ and a footer.
+- **Eva's orb** (`client/src/three/orbEngine.js`): a noise-displaced shader sphere with lighting, a halo and particles. Its colour follows the detected emotion, and its motion follows Eva's state (idle, thinking, listening, speaking). It's lazy-loaded so chat stays fast, pauses when off-screen or in a background tab, respects reduced-motion settings, and falls back to CSS when WebGL is unavailable.
+- **Calm**: guided breathing (box, 4-7-8, coherent; 1, 3 or 5 minutes) with the 3D orb breathing alongside you, a 5-4-3-2-1 grounding exercise, a post-session mood check-in saved to your journal, and helplines. Eva suggests it in chat when you seem anxious or overwhelmed.
+- **Shortcuts**: ⌘/Ctrl+K new chat, ⌘/Ctrl+⇧+F search, Esc stop generating. Conversations can be exported as Markdown.
+
 - **Chat**: streaming replies, stop, regenerate, copy, read-aloud, thumbs up/down, Markdown with syntax-highlighted code (with copy buttons), multiple conversations with search, rename and delete, attaching text and code files.
 - **Emotion indicators**: a small "seems lonely" chip under your messages. Click it to confirm or correct.
 - **Adaptive modes**: Auto, Comfort, Listening, Problem-solving, Reality check, Motivation, Learning.

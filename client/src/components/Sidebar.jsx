@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
-import { Brain, LogOut, MessageSquarePlus, MoreHorizontal, Pencil, Search, Settings, Sprout, Trash2, X } from 'lucide-react';
+import { Brain, LogOut, MessageSquarePlus, MoreHorizontal, Pencil, Search, Settings, Sprout, Trash2, Wind, X } from 'lucide-react';
+import Logo from './Logo.jsx';
 import { useChats } from '../context/ChatsContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from './Toast.jsx';
@@ -55,24 +56,25 @@ export default function Sidebar({ onNavigate }) {
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-4 pb-2 pt-4">
         <button onClick={() => go('/')} className="flex items-center gap-2" aria-label="Eva home">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-700"><div className="h-2.5 w-2.5 rounded-full bg-white/90" /></div>
-          <span className="font-display text-xl tracking-tight">Eva</span>
+          <Logo size={28} />
         </button>
         {onNavigate && <button onClick={onNavigate} className="rounded-lg p-1.5 text-muted hover:bg-sunk lg:hidden" aria-label="Close menu"><X size={18} /></button>}
       </div>
 
       <div className="space-y-1 px-3 py-2">
         <button onClick={() => go('/')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-sunk">
-          <MessageSquarePlus size={17} className="text-accent-600 dark:text-accent-400" /> New conversation
+          <MessageSquarePlus size={17} className="text-accent-600 dark:text-accent-400" /> <span className="flex-1 text-left">New conversation</span>
+          <kbd className="hidden rounded-md border border-line px-1.5 text-[10px] font-normal text-faint lg:inline">{navigator.platform?.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
         </button>
         <NavLink to="/memory" className={navCls} onClick={onNavigate}><Brain size={17} /> Memory</NavLink>
         <NavLink to="/growth" className={navCls} onClick={onNavigate}><Sprout size={17} /> Growth</NavLink>
+        <NavLink to="/calm" className={navCls} onClick={onNavigate}><Wind size={17} /> Calm</NavLink>
       </div>
 
       <div className="px-3 pb-2 pt-1">
         <div className="relative">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search conversations" aria-label="Search conversations"
+          <input id="chat-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search conversations" aria-label="Search conversations"
             className="h-9 w-full rounded-xl bg-sunk pl-9 pr-3 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-accent-500/20" />
         </div>
       </div>

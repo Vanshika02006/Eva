@@ -1,12 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar.jsx';
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => setOpen(false), [location.pathname]);
+
+  // Shortcuts: ⌘/Ctrl+K new chat, ⌘/Ctrl+Shift+F search conversations.
+  useEffect(() => {
+    const onKey = (e) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); navigate('/'); setTimeout(() => document.querySelector('textarea[aria-label="Message"]')?.focus(), 50); }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); setOpen(true); setTimeout(() => document.getElementById('chat-search')?.focus(), 50); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate]);
 
   return (
     <div className="flex h-dvh overflow-hidden">

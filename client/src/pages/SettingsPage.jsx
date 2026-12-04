@@ -6,6 +6,8 @@ import { useSettings } from '../context/SettingsContext.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { Button, Card, Input, Modal, PageHeader, Toggle } from '../components/ui.jsx';
 import { downloadJSON } from '../lib/download.js';
+import Reveal from '../components/Reveal.jsx';
+import { Keyboard } from 'lucide-react';
 
 export default function SettingsPage() {
   const { user, setUser } = useAuth();
@@ -37,16 +39,16 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 pb-16 pt-14 sm:px-6 lg:pt-10">
         <PageHeader title="Settings" />
 
-        <Card>
+        <Reveal><Card>
           <h2 className="mb-3 font-semibold">Profile</h2>
           <form onSubmit={saveName} className="flex gap-2">
             <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-label="Name" />
             <Button type="submit" variant="secondary" disabled={!name.trim() || name === user.name}>Save</Button>
           </form>
           <p className="mt-2 text-xs text-faint">Signed in as {user.email}</p>
-        </Card>
+        </Card></Reveal>
 
-        <Card>
+        <Reveal><Card>
           <h2 className="mb-3 font-semibold">Appearance</h2>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Theme">
             {[['light', Sun, 'Light'], ['dark', Moon, 'Dark'], ['system', Monitor, 'System']].map(([id, Icon, label]) => (
@@ -56,9 +58,9 @@ export default function SettingsPage() {
               </button>
             ))}
           </div>
-        </Card>
+        </Card></Reveal>
 
-        <Card>
+        <Reveal><Card>
           <h2 className="font-semibold">Conversation</h2>
           <div className="divide-y divide-[var(--line)]">
             <Toggle id="ei" checked={settings.emotionIndicators} onChange={(v) => set({ emotionIndicators: v })}
@@ -66,26 +68,35 @@ export default function SettingsPage() {
             <Toggle id="speak" checked={settings.speakResponses} onChange={(v) => set({ speakResponses: v })}
               label="Read replies aloud" description={speechSupported ? 'Eva speaks each reply using your device\'s voice.' : 'Not supported in this browser.'} />
           </div>
-        </Card>
+        </Card></Reveal>
 
-        <Card>
+        <Reveal><Card>
           <h2 className="font-semibold">Voice</h2>
           <Toggle id="va" checked={settings.voiceAnalysis} onChange={(v) => set({ voiceAnalysis: v })}
             label="Let Eva notice how I speak"
             description="When you use the microphone, Eva can consider your speaking pace and pauses (not your voice recording) as an extra emotional cue. Only those numbers are sent. Off by default." />
           {!recognitionSupported && <p className="pb-2 text-xs text-amber-700 dark:text-amber-400">Voice input isn't available in this browser. Chrome, Edge and Safari support it.</p>}
-        </Card>
+        </Card></Reveal>
 
-        <Card>
+        <Reveal><Card>
           <h2 className="mb-1 font-semibold">Privacy & data</h2>
           <p className="mb-4 text-sm text-muted">Memory settings live on the Memory page. You can download everything Eva has stored about you, or delete it all.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={() => downloadJSON('/api/memories/export', 'eva-export.json').catch((e) => toast(e.message, { tone: 'error' }))}><Download size={15} /> Export my data</Button>
             <Button variant="ghost" size="sm" className="text-red-600" onClick={() => setDeleting(true)}>Delete account</Button>
           </div>
-        </Card>
+        </Card></Reveal>
 
-        <Card>
+        <Reveal><Card>
+          <h2 className="mb-3 flex items-center gap-2 font-semibold"><Keyboard size={18} /> Keyboard shortcuts</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            {[['⌘/Ctrl K', 'New conversation'], ['⌘/Ctrl ⇧ F', 'Search conversations'], ['Enter', 'Send'], ['⇧ Enter', 'New line'], ['Esc', 'Stop generating']].map(([k, v]) => (
+              <div key={k} className="contents"><dt><kbd className="rounded-md border border-line bg-sunk px-1.5 py-0.5 text-xs">{k}</kbd></dt><dd className="text-muted">{v}</dd></div>
+            ))}
+          </dl>
+        </Card></Reveal>
+
+        <Reveal><Card>
           <h2 className="mb-2 font-semibold">About Eva</h2>
           <p className="text-sm leading-relaxed text-muted">
             Eva is an AI companion. It reads emotional cues in what you write to adapt its tone, but those readings are guesses, not diagnoses, and Eva is not a therapist.
@@ -97,7 +108,7 @@ export default function SettingsPage() {
               AI provider: {health.llmConfigured ? `connected · ${health.model}` : 'not configured (set OPENAI_API_KEY on the server)'}
             </p>
           )}
-        </Card>
+        </Card></Reveal>
       </div>
 
       <Modal open={deleting} onClose={() => setDeleting(false)} title="Delete your account?">

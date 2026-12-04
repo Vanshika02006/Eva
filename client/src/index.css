@@ -13,6 +13,7 @@
   --color-accent-50: #f3f0ff;
   --color-accent-100: #e7e1fd;
   --color-accent-200: #d1c6fa;
+  --color-accent-300: #b9a9f6;
   --color-accent-400: #9a86ec;
   --color-accent-500: #7c66e0;
   --color-accent-600: #6d5bd0;
@@ -96,4 +97,24 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translate3d(0, var(--reveal-y, 18px), 0); filter: blur(4px);
+  transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms), transform .9s cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms), filter .8s ease var(--reveal-delay, 0ms); }
+.reveal.is-shown { opacity: 1; transform: none; filter: none; }
+
+/* Soft grain + glow backdrops */
+.bg-aurora { background:
+  radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, var(--color-accent-400) 18%, transparent), transparent 70%),
+  radial-gradient(50% 40% at 90% 10%, color-mix(in oklab, #4f6bff 12%, transparent), transparent 70%); }
+.text-gradient { background: linear-gradient(120deg, var(--color-accent-500), #4f6bff 60%, #c96b9a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.glass { background: color-mix(in oklab, var(--bg) 72%, transparent); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); }
+
+/* Breathing ring */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spin-slow 24s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; filter: none; transition: none; }
 }

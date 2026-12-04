@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Brain, RefreshCw } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowDown, Brain, Download, RefreshCw, Wind } from 'lucide-react';
+import Orb from '../components/Orb.jsx';
+import { MODE_META } from '../lib/emotions.js';
 import { api, stream } from '../api/client.js';
 import { useChats } from '../context/ChatsContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
@@ -9,7 +11,7 @@ import Message, { TypingIndicator } from '../components/Message.jsx';
 import Composer from '../components/Composer.jsx';
 import ModePicker from '../components/ModePicker.jsx';
 import Greeting from '../components/Greeting.jsx';
-import { Spinner } from '../components/ui.jsx';
+import { IconButton, Spinner } from '../components/ui.jsx';
 import { useSpeechOutput } from '../hooks/useSpeech.js';
 
 export default function ChatPage() {
@@ -29,6 +31,8 @@ export default function ChatPage() {
   const [liveMode, setLiveMode] = useState(null);
   const [draftMode, setDraftMode] = useState('auto');
   const [pendingMemories, setPendingMemories] = useState([]);
+  const [showJump, setShowJump] = useState(false);
+  const [listening, setListening] = useState(false);
 
   const createdRef = useRef(null);
   const abortRef = useRef(null);
@@ -65,7 +69,29 @@ export default function ChatPage() {
   const onScroll = () => {
     const el = scrollRef.current;
     stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    setShowJump(!stickRef.current);
   };
+  const jumpToLatest = () => { const el = scrollRef.current; stickRef.current = true; setShowJump(false); el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); };
+
+  // Esc stops generation.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && abortRef.current) abortRef.current.abort(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  function exportChat() {
+    const lines = [`# ${chat?.title || 'Conversation with Eva'}`, '', `_Exported ${new Date().toLocaleString()}_`, ''];
+    for (const m of messages) {
+      if (typeof m.id !== 'number') continue;
+      lines.push(`**${m.role === 'user' ? 'You' : 'Eva'}**${m.role === 'assistant' && m.mode ? ` · ${MODE_META[m.mode]?.label}` : ''}`, '', m.content, '');
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }));
+    a.download = `${(chat?.title || 'eva-conversation').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'eva-conversation'}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -182,6 +208,12 @@ export default function ChatPage() {
   const lastAssistantIdx = messages.findLastIndex((m) => m.role === 'assistant');
   const showTyping = busy && messages.at(-1)?.id === 'tmp-a' && !messages.at(-1).content;
   const empty = !chatId && messages.length === 0;
+  const lastUser = messages.findLast((m) => m.role === 'user');
+  const lastEmotion = lastUser?.emotion;
+  const headerMood = lastEmotion && lastEmotion.primary !== 'neutral' ? lastEmotion.primary : 'calm';
+  const streamingText = busy && messages.at(-1)?.id === 'tmp-a' && messages.at(-1).content;
+  const orbState = listening ? 'listening' : busy ? (streamingText ? 'speaking' : 'thinking') : speech.speakingId ? 'speaking' : 'idle';
+  const suggestCalm = !busy && lastEmotion && ['anxiety', 'fear', 'exhaustion', 'anger', 'frustration'].includes(lastEmotion.primary) && lastEmotion.intensity >= 0.5 && messages.at(-1)?.role === 'assistant';
 
   if (notFound) {
     return (
@@ -195,14 +227,20 @@ export default function ChatPage() {
   return (
     <>
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 pl-14 pr-3 lg:pl-6">
-        <h1 className="min-w-0 truncate text-sm font-medium text-muted">{chat?.title && chat.title !== 'New conversation' ? chat.title : ''}</h1>
-        <ModePicker value={chat?.mode ?? draftMode} activeMode={liveMode} onChange={changeMode} />
+        <div className="flex min-w-0 items-center gap-2.5">
+          {!empty && <Orb className="-my-2 h-11 w-11 shrink-0" mood={headerMood} state={orbState} interactive={false} label={`Eva is ${orbState === 'idle' ? 'here' : orbState}`} />}
+          <h1 className="min-w-0 truncate text-sm font-medium text-muted">{chat?.title && chat.title !== 'New conversation' ? chat.title : ''}</h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {chat && messages.length > 0 && <IconButton label="Export conversation (Markdown)" onClick={exportChat}><Download size={16} /></IconButton>}
+          <ModePicker value={chat?.mode ?? draftMode} activeMode={liveMode} onChange={changeMode} />
+        </div>
       </header>
 
       <div ref={scrollRef} onScroll={onScroll} className="scrollbar-thin flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 pb-6 sm:px-6">
           {loading && <div className="flex justify-center py-20"><Spinner /></div>}
-          {empty && <Greeting onPick={(text) => send({ content: text })} />}
+          {empty && <Greeting onPick={(text) => send({ content: text })} thinking={listening} />}
           {!loading && (
             <div className="space-y-6 pt-2">
               {messages.map((m, i) => (
@@ -211,6 +249,12 @@ export default function ChatPage() {
                     streaming={busy && m.id === 'tmp-a'} onRegenerate={regenerate} onEmotionChange={onEmotionChange} speech={speech} />
                 )
               ))}
+              {suggestCalm && (
+                <Link to="/calm" className="ml-10 flex w-fit animate-fade-up items-center gap-3 rounded-2xl border border-line bg-elev px-4 py-3 text-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"><Wind size={16} /></span>
+                  <span><span className="block font-medium">Want to slow down for a minute?</span><span className="block text-xs text-muted">Try a guided breathing exercise</span></span>
+                </Link>
+              )}
               {showTyping && <TypingIndicator label={liveMode && liveMode.auto && liveMode.id !== 'listening' ? `${liveMode.reason}` : null} />}
               {error && (
                 <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-100" role="alert">
@@ -229,7 +273,10 @@ export default function ChatPage() {
       </div>
 
       <div className="shrink-0 px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-1 sm:px-6">
-        <div className="mx-auto w-full max-w-3xl">
+        <div className="relative mx-auto w-full max-w-3xl">
+          {showJump && (
+            <button onClick={jumpToLatest} className="absolute -top-12 left-1/2 flex h-9 w-9 -translate-x-1/2 animate-fade-up items-center justify-center rounded-full surface shadow-md hover:bg-sunk" aria-label="Jump to latest message"><ArrowDown size={16} /></button>
+          )}
           {pendingMemories.map((mem) => (
             <div key={mem.id} className="mb-2 flex animate-fade-up flex-wrap items-center gap-3 rounded-2xl border border-accent-200 bg-accent-50 px-4 py-2.5 text-sm dark:border-accent-700/40 dark:bg-accent-700/10">
               <Brain size={16} className="shrink-0 text-accent-600 dark:text-accent-400" />
@@ -240,7 +287,7 @@ export default function ChatPage() {
               </span>
             </div>
           ))}
-          <Composer onSend={send} onStop={() => abortRef.current?.abort()} busy={busy} disabled={loading} autoFocus />
+          <Composer onSend={send} onStop={() => abortRef.current?.abort()} busy={busy} disabled={loading} autoFocus onListening={setListening} />
           <p className="mt-2 text-center text-[11px] text-faint">Eva is an AI. It can misread feelings and make mistakes, and it isn't a substitute for professional care.</p>
         </div>
       </div>

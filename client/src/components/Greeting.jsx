@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { EMOTION_META } from '../lib/emotions.js';
+import Orb from './Orb.jsx';
 
 const STARTERS = [
   'I just need to vent for a bit',
@@ -18,7 +19,7 @@ function partOfDay(h) {
   return 'Still up';
 }
 
-export default function Greeting({ onPick }) {
+export default function Greeting({ onPick, thinking = false }) {
   const { user } = useAuth();
   const [ctx, setCtx] = useState(null);
   useEffect(() => { api('/insights/greeting').then(setCtx).catch(() => setCtx({})); }, []);
@@ -36,16 +37,20 @@ export default function Greeting({ onPick }) {
     sub = `How's “${ctx.goal.title}” going?`;
   }
 
+  let orbMood = 'calm';
+  if (ctx?.lastEmotion) {
+    const ageDays = (Date.now() - new Date(`${ctx.lastEmotion.created_at.replace(' ', 'T')}Z`).getTime()) / 864e5;
+    if (ageDays < 3) orbMood = ctx.lastEmotion.primary_emotion;
+  }
+
   return (
     <div className="flex min-h-[55vh] flex-col items-center justify-center py-10 text-center animate-fade-in">
-      <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-700 shadow-lg shadow-accent-500/20">
-        <div className="h-4 w-4 rounded-full bg-white/90" />
-      </div>
-      <h2 className="font-display text-3xl tracking-tight sm:text-4xl">{partOfDay(hour)}{hour < 5 || hour >= 22 ? `, ${first}?` : `, ${first}.`}</h2>
+      <Orb className="-my-6 h-56 w-56 sm:h-64 sm:w-64" mood={orbMood} state={thinking ? 'thinking' : 'idle'} />
+      <h2 className="relative font-display text-3xl tracking-tight sm:text-4xl">{partOfDay(hour)}{hour < 5 || hour >= 22 ? `, ${first}?` : `, ${first}.`}</h2>
       <p className="mt-3 max-w-md text-muted">{ctx ? sub : ' '}</p>
       <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
         {STARTERS.map((s) => (
-          <button key={s} onClick={() => onPick(s)} className="rounded-2xl surface px-4 py-3 text-left text-sm text-muted transition-colors hover:bg-sunk hover:text-[var(--text)]">{s}</button>
+          <button key={s} onClick={() => onPick(s)} className="rounded-2xl surface px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-md text-left text-sm text-muted transition-colors hover:bg-sunk hover:text-[var(--text)]">{s}</button>
         ))}
       </div>
     </div>

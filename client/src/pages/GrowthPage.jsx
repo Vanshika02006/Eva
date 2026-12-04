@@ -6,6 +6,7 @@ import { Button, Card, IconButton, Input, PageHeader, Spinner, Textarea } from '
 import { EmotionBars, MoodTimeline, vizStyle } from '../components/charts.jsx';
 import Markdown from '../components/Markdown.jsx';
 import { EMOTION_META } from '../lib/emotions.js';
+import Reveal from '../components/Reveal.jsx';
 
 const MOODS = ['😊 good', '😌 calm', '😐 okay', '😔 low', '😣 stressed', '😴 tired'];
 
@@ -45,6 +46,7 @@ function Patterns() {
         <Card><p className="text-sm text-muted">No conversations in this period yet. Patterns appear here as you talk with Eva.</p></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-5">
+          <StatTiles stats={stats} days={days} />
           <Card className="lg:col-span-3">
             <h3 className="mb-1 text-sm font-medium">Emotional tone by day</h3>
             <p className="mb-4 text-xs text-faint">{stats.total} {stats.total === 1 ? 'message' : 'messages'} read over {days} days</p>
@@ -87,6 +89,29 @@ function Patterns() {
       )}
       <p className="mt-3 text-xs text-faint">Readings are rough guesses from text, and you can correct any of them in a conversation. Corrected readings replace the guess here.</p>
     </section>
+  );
+}
+
+function StatTiles({ stats }) {
+  const heavy = new Set(['sadness', 'anger', 'anxiety', 'fear', 'loneliness', 'frustration', 'disappointment', 'exhaustion']);
+  const top = Object.entries(stats.distribution).sort((a, b) => b[1] - a[1])[0];
+  const lighter = stats.timeline.reduce((s, d) => s + d.positive, 0);
+  const heavier = Object.entries(stats.distribution).filter(([e]) => heavy.has(e)).reduce((s, [, n]) => s + n, 0);
+  const tiles = [
+    ['Messages read', stats.total],
+    ['Days you checked in', stats.timeline.length],
+    ['Most frequent', top ? EMOTION_META[top[0]]?.label : '–'],
+    ['Lighter vs heavier', `${lighter} : ${heavier}`],
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5">
+      {tiles.map(([label, value], i) => (
+        <Reveal key={label} delay={60 * i} className="rounded-2xl surface p-4">
+          <p className="text-xs text-muted">{label}</p>
+          <p className="mt-1 font-display text-2xl tabular-nums">{value}</p>
+        </Reveal>
+      ))}
+    </div>
   );
 }
 
@@ -196,7 +221,7 @@ function Journal() {
   }
 
   return (
-    <Card className="lg:col-span-2">
+    <Card>
       <h2 className="mb-1 text-lg font-semibold">Journal</h2>
       <p className="mb-4 text-xs text-faint">Private notes for yourself. Eva only reads recent entries when you ask for a reflection.</p>
       <form onSubmit={save} className="space-y-3">
@@ -234,9 +259,9 @@ export default function GrowthPage() {
         <PageHeader title="Growth" subtitle="Your patterns, goals and habits over time, so you can see how far you've come." />
         <Patterns />
         <div className="grid gap-4 lg:grid-cols-2">
-          <Goals />
-          <Habits />
-          <Journal />
+          <Reveal><Goals /></Reveal>
+          <Reveal delay={100}><Habits /></Reveal>
+          <Reveal className="lg:col-span-2"><Journal /></Reveal>
         </div>
       </div>
     </div>

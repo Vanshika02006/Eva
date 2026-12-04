@@ -6,7 +6,7 @@ import { useToast } from './Toast.jsx';
 const TEXT_TYPES = /\.(txt|md|markdown|csv|json|js|jsx|ts|tsx|py|java|c|cpp|h|cs|go|rs|rb|php|html|css|sql|yaml|yml|xml|sh|log)$/i;
 const MAX_FILE = 200 * 1024;
 
-export default function Composer({ onSend, onStop, busy, disabled, autoFocus }) {
+export default function Composer({ onSend, onStop, busy, disabled, autoFocus, onListening }) {
   const [text, setText] = useState('');
   const [attachment, setAttachment] = useState(null);
   const voiceRef = useRef(null);
@@ -21,6 +21,7 @@ export default function Composer({ onSend, onStop, busy, disabled, autoFocus }) 
   }, []);
   const voice = useSpeechInput({ onText: onVoiceText });
 
+  useEffect(() => { onListening?.(voice.listening); }, [voice.listening, onListening]);
   useEffect(() => { if (voice.error) { toast(voice.error, { tone: 'error' }); voice.clearError(); } }, [voice.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

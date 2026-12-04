@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { Check, Copy, RefreshCw, ThumbsDown, ThumbsUp, Volume2, Square } from 'lucide-react';
 import Markdown from './Markdown.jsx';
+import { LogoMark } from './Logo.jsx';
 import EmotionChip from './EmotionChip.jsx';
 import SafetyCard from './SafetyCard.jsx';
 import { IconButton } from './ui.jsx';
@@ -24,9 +25,7 @@ export function TypingIndicator({ label }) {
 
 export function Avatar() {
   return (
-    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-700 shadow-sm" aria-hidden>
-      <div className="h-2.5 w-2.5 rounded-full bg-white/90" />
-    </div>
+    <LogoMark size={28} className="mt-0.5 shrink-0" />
   );
 }
 

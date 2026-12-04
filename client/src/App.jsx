@@ -9,6 +9,8 @@ import ChatPage from './pages/ChatPage.jsx';
 import MemoryPage from './pages/MemoryPage.jsx';
 import GrowthPage from './pages/GrowthPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import CalmPage from './pages/CalmPage.jsx';
+import LandingPage from './pages/LandingPage.jsx';
 import { Spinner } from './components/ui.jsx';
 
 function Gate() {
@@ -17,8 +19,13 @@ function Gate() {
   if (!user) {
     return (
       <>
-        {bootError && <p className="fixed inset-x-0 top-0 bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">{bootError}</p>}
-        <AuthPage />
+        {bootError && <p className="fixed inset-x-0 top-0 z-[60] bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">{bootError}</p>}
+        <Routes>
+          <Route index element={<LandingPage />} />
+          <Route path="login" element={<AuthPage mode="login" />} />
+          <Route path="signup" element={<AuthPage mode="register" key="signup" />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
       </>
     );
   }
@@ -33,6 +40,9 @@ function Gate() {
             <Route path="memory" element={<MemoryPage />} />
             <Route path="growth" element={<GrowthPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="calm" element={<CalmPage />} />
+            <Route path="login" element={<Navigate to="/" replace />} />
+            <Route path="signup" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

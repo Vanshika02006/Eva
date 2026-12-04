@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { Button, Card, IconButton, Input, Modal, PageHeader, Spinner, Toggle } from '../components/ui.jsx';
 import { downloadJSON } from '../lib/download.js';
+import Reveal from '../components/Reveal.jsx';
 
 const CAT_LABEL = { preference: 'Preferences', goal: 'Goals', project: 'Projects', person: 'People', event: 'Events', interest: 'Interests', fact: 'About you', emotional: 'Emotional context' };
 
@@ -70,8 +71,9 @@ export default function MemoryPage() {
               </div>
             )}
 
-            {grouped.map(([cat, list]) => (
-              <section key={cat} className="mb-7">
+            {active.length > 0 && <p className="mb-4 text-sm text-muted">{active.length} {active.length === 1 ? 'memory' : 'memories'} across {grouped.length} {grouped.length === 1 ? 'category' : 'categories'}</p>}
+            {grouped.map(([cat, list], gi) => (
+              <Reveal as="section" key={cat} delay={Math.min(gi, 4) * 60} className="mb-7">
                 <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-faint">{CAT_LABEL[cat] || cat}</h2>
                 <ul className="divide-y divide-[var(--line)] rounded-2xl surface">
                   {list.map((m) => (
@@ -94,7 +96,7 @@ export default function MemoryPage() {
                     </li>
                   ))}
                 </ul>
-              </section>
+              </Reveal>
             ))}
 
             {(active.length > 0 || pending.length > 0) && (
